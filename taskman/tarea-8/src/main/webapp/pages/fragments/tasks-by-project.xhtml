@@ -1,0 +1,228 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <!-- Inicializar TaskController con el proyecto seleccionado -->
+    <h:form id="taskForm">
+        <p:remoteCommand name="initTasks" action="#{taskController.setCurrentProjectId(projectController.selectedProjectId)}" 
+                        oncomplete="#{taskController.loadTasks()}"/>
+        <script type="text/javascript">
+            initTasks();
+        </script>
+    </h:form>
+    
+    <!-- Estadísticas de tareas -->
+    <div class="ui-g">
+        <div class="ui-g-12 ui-md-4">
+            <div class="stats-card">
+                <div class="stats-number">#{taskController.taskCount}</div>
+                <div class="stats-label">Total Tareas</div>
+            </div>
+        </div>
+        <div class="ui-g-12 ui-md-4">
+            <div class="stats-card">
+                <div class="stats-number">#{taskController.pendingTaskCount}</div>
+                <div class="stats-label">Tareas Pendientes</div>
+            </div>
+        </div>
+        <div class="ui-g-12 ui-md-4">
+            <div class="stats-card">
+                <div class="stats-number">#{taskController.completedTaskCount}</div>
+                <div class="stats-label">Tareas Completadas</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Filtros para tareas -->
+    <p:panel header="Filtros de Tareas">
+        <h:form id="taskFilterForm">
+            <div class="ui-g">
+                <div class="ui-g-12 ui-md-4">
+                    <p:outputLabel value="Prioridad:" for="priorityFilter"/>
+                    <p:selectOneMenu id="priorityFilter" value="#{taskController.priorityFilter}">
+                        <f:selectItem itemLabel="Todas" itemValue="#{null}"/>
+                        <f:selectItems value="#{taskController.priorityOptions}" 
+                                     var="priority" 
+                                     itemLabel="#{taskController.getPriorityLabel(priority)}" 
+                                     itemValue="#{priority}"/>
+                        <p:ajax event="change" action="#{taskController.filterByPriority()}" 
+                               update="tasksTable"/>
+                    </p:selectOneMenu>
+                </div>
+                <div class="ui-g-12 ui-md-8">
+                    <h:form>
+                        <p:commandButton value="Limpiar Filtro" action="#{taskController.clearPriorityFilter()}" 
+                                       update="tasksTable,taskFilterForm" process="@none" 
+                                       styleClass="ui-button-secondary"/>
+                    </h:form>
+                </div>
+            </div>
+        </h:form>
+    </p:panel>
+    
+    <!-- Tabla de Tareas -->
+    <p:dataTable id="tasksTable" value="#{taskController.tasks}" var="task" 
+                 paginator="true" rows="10" styleClass="ui-datatable-striped"
+                 emptyMessage="No se encontraron tareas para este proyecto"
+                 rowStyleClass="#{taskController.getTaskRowStyle(task)}">
+        
+        <p:column headerText="ID" width="60">
+            <h:outputText value="#{task.id}"/>
+        </p:column>
+        
+        <p:column headerText="Título" sortBy="#{task.title}" filterBy="#{task.title}">
+            <h:outputText value="#{task.title}"/>
+        </p:column>
+        
+        <p:column headerText="Prioridad" sortBy="#{task.priority}">
+            <span class="#{taskController.getPriorityStyle(task.priority)}">
+                #{taskController.getPriorityLabel(task.priority)}
+            </span>
+        </p:column>
+        
+        <p:column headerText="Fecha Vencimiento" sortBy="#{task.dueDate}">
+            <h:outputText value="#{taskController.formatDueDate(task)}" rendered="#{task.dueDate != null}"/>
+            <h:outputText value="Sin fecha" rendered="#{task.dueDate == null}" 
+                         style="color: #999; font-style: italic;"/>
+        </p:column>
+        
+        <p:column headerText="Estado" width="100">
+            <span class="#{task.done ? 'badge-success' : 'badge-warning'}">
+                #{task.done ? 'Completada' : 'Pendiente'}
+            </span>
+        </p:column>
+        
+        <p:column headerText="Notas" width="200">
+            <h:outputText value="#{task.notes}" 
+                         title="#{task.notes}"
+                         style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;"/>
+        </p:column>
+        
+        <p:column headerText="Acciones" width="180">
+            <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                <h:form>
+                    <p:commandButton value="#{task.done ? 'Desmarcar' : 'Completar'}" 
+                                   action="#{taskController.toggleCompletion(task)}" 
+                                   process="@this" update="tasksTable" 
+                                   styleClass="#{task.done ? 'ui-button-warning' : 'ui-button-success'} ui-button-sm" 
+                                   style="margin-right: 5px;"/>
+                </h:form>
+                <h:form>
+                    <p:commandButton value="Editar" action="#{taskController.prepareEditTask(task)}" 
+                                   oncomplete="PF('editTaskDialog').show()" update="editTaskForm" 
+                                   styleClass="ui-button-info ui-button-sm" style="margin-right: 5px;"/>
+                </h:form>
+                <h:form>
+                    <p:commandButton value="Eliminar" action="#{taskController.deleteTask(task)}" 
+                                   process="@this" update="tasksTable" 
+                                   onclick="return confirm('¿Está seguro de que desea eliminar esta tarea?')"
+                                   styleClass="ui-button-danger ui-button-sm"/>
+                </h:form>
+            </div>
+        </p:column>
+    </p:dataTable>
+    
+    <!-- Botón para crear nueva tarea -->
+    <h:form>
+        <p:commandButton value="Nueva Tarea" action="#{taskController.prepareNewTask()}" 
+                       oncomplete="PF('newTaskDialog').show()" update="newTaskForm" 
+                       styleClass="ui-button-success" style="margin-top: 20px;"/>
+    </h:form>
+    
+    <!-- Diálogo para nueva tarea -->
+    <p:dialog header="Nueva Tarea" widgetVar="newTaskDialog" modal="true" resizable="false" 
+             width="500" height="450">
+        <h:form id="newTaskForm">
+            <p:messages id="newTaskMessages"/>
+            <div class="ui-g" rendered="#{taskController.newTask != null}">
+                <div class="ui-g-12">
+                    <p:outputLabel value="Título *" for="newTaskTitle"/>
+                    <p:inputText id="newTaskTitle" value="#{taskController.newTask.title}" 
+                               required="true" requiredMessage="El título es obligatorio"/>
+                </div>
+                <div class="ui-g-12">
+                    <p:outputLabel value="Prioridad" for="newTaskPriority"/>
+                    <p:selectOneMenu id="newTaskPriority" value="#{taskController.newTask.priority}">
+                        <f:selectItems value="#{taskController.priorityOptions}" 
+                                     var="priority" 
+                                     itemLabel="#{taskController.getPriorityLabel(priority)}" 
+                                     itemValue="#{priority}"/>
+                    </p:selectOneMenu>
+                </div>
+                <div class="ui-g-12">
+                    <p:outputLabel value="Fecha Vencimiento" for="newTaskDueDate"/>
+                    <p:calendar id="newTaskDueDate" value="#{taskController.newTask.dueDate}" 
+                              pattern="dd/MM/yyyy" navigator="true" 
+                              mindate="#{java.time.LocalDate.now()}"/>
+                </div>
+                <div class="ui-g-12">
+                    <p:outputLabel value="Notas" for="newTaskNotes"/>
+                    <p:inputTextarea id="newTaskNotes" value="#{taskController.newTask.notes}" 
+                                   rows="3" cols="50"/>
+                </div>
+            </div>
+            <p:separator/>
+            <div style="text-align: right;">
+                <h:form>
+                    <p:commandButton value="Guardar" action="#{taskController.saveTask()}" 
+                                   process="@form" update="tasksTable,newTaskMessages" 
+                                   oncomplete="if(!args.validationFailed) PF('newTaskDialog').hide()"/>
+                    <p:commandButton value="Cancelar" onclick="PF('newTaskDialog').hide()" 
+                                   immediate="true" styleClass="ui-button-secondary"/>
+                </h:form>
+            </div>
+        </h:form>
+    </p:dialog>
+    
+    <!-- Diálogo para editar tarea -->
+    <p:dialog header="Editar Tarea" widgetVar="editTaskDialog" modal="true" resizable="false" 
+             width="500" height="450">
+        <h:form id="editTaskForm">
+            <p:messages id="editTaskMessages"/>
+            <div class="ui-g" rendered="#{taskController.selectedTask != null}">
+                <div class="ui-g-12">
+                    <p:outputLabel value="Título *" for="editTaskTitle"/>
+                    <p:inputText id="editTaskTitle" value="#{taskController.selectedTask.title}" 
+                               required="true" requiredMessage="El título es obligatorio"/>
+                </div>
+                <div class="ui-g-12">
+                    <p:outputLabel value="Prioridad" for="editTaskPriority"/>
+                    <p:selectOneMenu id="editTaskPriority" value="#{taskController.selectedTask.priority}">
+                        <f:selectItems value="#{taskController.priorityOptions}" 
+                                     var="priority" 
+                                     itemLabel="#{taskController.getPriorityLabel(priority)}" 
+                                     itemValue="#{priority}"/>
+                    </p:selectOneMenu>
+                </div>
+                <div class="ui-g-12">
+                    <p:outputLabel value="Fecha Vencimiento" for="editTaskDueDate"/>
+                    <p:calendar id="editTaskDueDate" value="#{taskController.selectedTask.dueDate}" 
+                              pattern="dd/MM/yyyy" navigator="true"/>
+                </div>
+                <div class="ui-g-12">
+                    <p:outputLabel value="Estado" for="editTaskDone"/>
+                    <p:selectBooleanCheckbox id="editTaskDone" value="#{taskController.selectedTask.done}"/>
+                    <h:outputLabel value="Completada" for="editTaskDone" style="margin-left: 5px;"/>
+                </div>
+                <div class="ui-g-12">
+                    <p:outputLabel value="Notas" for="editTaskNotes"/>
+                    <p:inputTextarea id="editTaskNotes" value="#{taskController.selectedTask.notes}" 
+                                   rows="3" cols="50"/>
+                </div>
+            </div>
+            <p:separator/>
+            <div style="text-align: right;">
+                <h:form>
+                    <p:commandButton value="Actualizar" action="#{taskController.updateTask()}" 
+                                   process="@form" update="tasksTable,editTaskMessages" 
+                                   oncomplete="if(!args.validationFailed) PF('editTaskDialog').hide()"/>
+                    <p:commandButton value="Cancelar" onclick="PF('editTaskDialog').hide()" 
+                                   immediate="true" styleClass="ui-button-secondary"/>
+                </h:form>
+            </div>
+        </h:form>
+    </p:dialog>
+
+</ui:composition>

@@ -1,0 +1,14 @@
+com\santistk\todolist\controllers\ProjectController.class
+com\santistk\todolist\models\Task.class
+com\santistk\todolist\services\ProjectService.class
+com\santistk\todolist\models\Project$ProjectStatus.class
+com\santistk\todolist\models\Task$TaskPriority.class
+com\santistk\todolist\controllers\ProjectController$1.class
+com\santistk\todolist\repositories\ProjectRepository.class
+com\santistk\todolist\validators\UniqueProjectNameValidator.class
+com\santistk\todolist\services\TaskService.class
+com\santistk\todolist\controllers\TaskController$1.class
+com\santistk\todolist\validators\FutureDateValidator.class
+com\santistk\todolist\controllers\TaskController.class
+com\santistk\todolist\repositories\TaskRepository.class
+com\santistk\todolist\models\Project.class

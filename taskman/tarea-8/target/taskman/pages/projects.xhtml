@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui">
+
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="content">
+        <!-- Page Header -->
+        <div class="section-spacing">
+            <div style="display: flex; justify-content: space-between; align-items: center; 
+                        padding: 2rem; 
+                        background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--tertiary-bg) 100%); 
+                        border-radius: 12px; 
+                        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                        border: 1px solid var(--border-color);
+                        position: relative;
+                        overflow: hidden;">
+                <div style="position: relative; z-index: 1;">
+                    <h2 style="margin: 0; color: var(--text-primary); font-size: 2rem; font-weight: 600;">
+                        <i class="pi pi-folder" style="margin-right: 0.75rem; color: #58a6ff;"></i>
+                        Gestión de Proyectos
+                    </h2>
+                    <p style="margin: 0.5rem 0 0 0; color: var(--text-secondary); font-size: 1rem; font-weight: 400;">
+                        Administra y organiza tus proyectos de manera eficiente
+                    </p>
+                </div>
+                <div style="position: relative; z-index: 1;">
+                    <h:form>
+                        <p:commandButton value="Nuevo Proyecto" action="#{projectController.prepareNewProject()}" 
+                                       oncomplete="PF('newDialog').show()" update="newForm" 
+                                       styleClass="ui-button-success" 
+                                       style="font-size: 0.9rem; padding: 0.75rem 1.5rem; border-radius: 8px; 
+                                              font-weight: 500; text-transform: uppercase; letter-spacing: 0.3px;">
+                            <i class="pi pi-plus" style="margin-right: 0.5rem;"></i>
+                        </p:commandButton>
+                    </h:form>
+                </div>
+                <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; 
+                            background: linear-gradient(45deg, transparent 30%, rgba(88, 166, 255, 0.05) 50%, transparent 70%);
+                            pointer-events: none;"></div>
+            </div>
+        </div>
+        
+        <!-- Estadísticas -->
+        <div class="section-spacing">
+            <div class="ui-g">
+                <div class="ui-g-12 ui-md-4">
+                    <div class="stats-card" style="background: var(--gradient-primary); color: white; border: none;">
+                        <div class="stats-number" style="color: white;">
+                            <i class="pi pi-folder stats-icon"></i>
+                            #{projectController.totalProjectsCount}
+                        </div>
+                        <div class="stats-label" style="color: rgba(255,255,255,0.9);">Total Proyectos</div>
+                    </div>
+                </div>
+                <div class="ui-g-12 ui-md-4">
+                    <div class="stats-card" style="background: var(--gradient-danger); color: white; border: none;">
+                        <div class="stats-number" style="color: white;">
+                            <i class="pi pi-play stats-icon"></i>
+                            #{projectController.activeProjectsCount}
+                        </div>
+                        <div class="stats-label" style="color: rgba(255,255,255,0.9);">Proyectos Activos</div>
+                    </div>
+                </div>
+                <div class="ui-g-12 ui-md-4">
+                    <div class="stats-card" style="background: var(--gradient-success); color: white; border: none;">
+                        <div class="stats-number" style="color: white;">
+                            <i class="pi pi-check stats-icon"></i>
+                            #{projectController.completedProjectsCount}
+                        </div>
+                        <div class="stats-label" style="color: rgba(255,255,255,0.9);">Proyectos Completados</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filtros y Búsqueda -->
+        <div class="section-spacing">
+            <p:panel header="🔍 Filtros y Búsqueda" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); border: 1px solid var(--border-color);">
+                <h:form id="filterForm">
+                    <div class="ui-g" style="padding: 1.5rem;">
+                        <div class="ui-g-12 ui-md-4">
+                            <p:outputLabel value="Buscar:" for="searchTerm" style="font-weight: 500; color: var(--text-primary); margin-bottom: 0.5rem; display: block; font-size: 0.875rem;"/>
+                            <p:inputText id="searchTerm" value="#{projectController.searchTerm}" 
+                                       placeholder="Nombre o propietario..." 
+                                       style="width: 100%; padding: 0.75rem; border-radius: 8px; 
+                                              background: var(--tertiary-bg); color: var(--text-primary); 
+                                              border: 1px solid var(--border-color); font-size: 0.875rem;"/>
+                        </div>
+                        <div class="ui-g-12 ui-md-3">
+                            <p:outputLabel value="Estado:" for="statusFilter" style="font-weight: 500; color: var(--text-primary); margin-bottom: 0.5rem; display: block; font-size: 0.875rem;"/>
+                            <p:selectOneMenu id="statusFilter" value="#{projectController.statusFilter}" 
+                                           style="width: 100%; padding: 0.75rem; border-radius: 8px; 
+                                                  background: var(--tertiary-bg); color: var(--text-primary); 
+                                                  border: 1px solid var(--border-color); font-size: 0.875rem;">
+                                <f:selectItem itemLabel="Todos" itemValue="#{null}"/>
+                                <f:selectItems value="#{projectController.statusOptions}" 
+                                             var="status" 
+                                             itemLabel="#{projectController.getStatusLabel(status)}" 
+                                             itemValue="#{status}"/>
+                            </p:selectOneMenu>
+                        </div>
+                        <div class="ui-g-12 ui-md-5" style="display: flex; align-items: end; gap: 12px; padding-top: 1.5rem;">
+                            <p:commandButton value="🔍 Buscar" action="#{projectController.search()}" 
+                                           update="projectsTable" 
+                                           styleClass="ui-button-info"
+                                           style="padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 500; 
+                                                  text-transform: uppercase; letter-spacing: 0.3px; font-size: 0.875rem;"/>
+                            <p:commandButton value="🗑️ Limpiar" action="#{projectController.clearSearch()}" 
+                                           update="projectsTable,filterForm" process="@none"
+                                           styleClass="ui-button-secondary"
+                                           style="padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 500; 
+                                                  text-transform: uppercase; letter-spacing: 0.3px; font-size: 0.875rem;"/>
+                        </div>
+                    </div>
+                </h:form>
+            </p:panel>
+        </div>
+        
+        <!-- Tabla de Proyectos -->
+        <div class="section-spacing">
+            <p:dataTable id="projectsTable" value="#{projectController.projects}" var="project" 
+                         paginator="true" rows="10" styleClass="ui-datatable-striped"
+                         emptyMessage="No se encontraron proyectos" scrollable="true" scrollWidth="1200"
+                         style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); overflow: hidden; 
+                                border: 1px solid var(--border-color);">
+            
+            <p:column headerText="ID" width="60">
+                <h:outputText value="#{project.id}"/>
+            </p:column>
+            
+            <p:column headerText="Nombre" sortBy="#{project.name}" filterBy="#{project.name}" width="150">
+                <h:outputText value="#{project.name}"/>
+            </p:column>
+            
+            <p:column headerText="Propietario" sortBy="#{project.owner}" filterBy="#{project.owner}" width="120">
+                <h:outputText value="#{project.owner}"/>
+            </p:column>
+            
+            <p:column headerText="Estado" sortBy="#{project.status}" width="100">
+                <span class="#{projectController.getStatusStyle(project.status)}">
+                    #{projectController.getStatusLabel(project.status)}
+                </span>
+            </p:column>
+            
+            <p:column headerText="Fecha Creación" sortBy="#{project.createdAt}" width="140">
+                <h:outputText value="#{projectController.formatCreatedAt(project)}"/>
+            </p:column>
+            
+            <p:column headerText="Descripción" width="200">
+                <h:outputText value="#{project.description}" 
+                             title="#{project.description}"
+                             style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;"/>
+            </p:column>
+            
+            <p:column headerText="Acciones" width="200">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <h:form>
+                        <p:commandButton value="Editar" action="#{projectController.prepareEditProject(project)}" 
+                                       oncomplete="PF('editDialog').show()" update="editForm" 
+                                       styleClass="ui-button-warning"
+                                       style="font-weight: 600; padding: 0.6rem 1.2rem; border-radius: 8px; 
+                                              font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.3px;">
+                            <i class="pi pi-pencil" style="margin-right: 0.3rem;"></i>
+                        </p:commandButton>
+                    </h:form>
+                    <h:form>
+                        <p:commandButton value="Eliminar" action="#{projectController.deleteProject(project)}" 
+                                       process="@this" update="projectsTable" 
+                                       onclick="return confirm('¿Está seguro de que desea eliminar este proyecto?')"
+                                       styleClass="ui-button-danger"
+                                       style="font-weight: 600; padding: 0.6rem 1.2rem; border-radius: 8px; 
+                                              font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.3px;">
+                            <i class="pi pi-trash" style="margin-right: 0.3rem;"></i>
+                        </p:commandButton>
+                    </h:form>
+                </div>
+            </p:column>
+            </p:dataTable>
+        </div>
+        
+        <!-- Panel de Tareas -->
+        <p:panel id="tasksPanel" header="Tareas del Proyecto" 
+                rendered="#{projectController.showTasks}" style="margin-top: 20px;">
+            <ui:include src="/pages/fragments/tasks-by-project.xhtml"/>
+            <h:form>
+                <p:commandButton value="Cerrar" action="#{projectController.hideTasks()}" 
+                               update="tasksPanel" styleClass="ui-button-secondary" 
+                               style="margin-top: 10px;"/>
+            </h:form>
+        </p:panel>
+        
+        <!-- Diálogo para nuevo proyecto -->
+        <p:dialog header="Nuevo Proyecto" widgetVar="newDialog" modal="true" resizable="false" 
+                 width="500" height="400" style="border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+            <h:form id="newForm">
+                <p:messages id="newMessages"/>
+                <div class="ui-g" rendered="#{projectController.newProject != null}">
+                    <div class="ui-g-12">
+                        <p:outputLabel value="Nombre *" for="newName"/>
+                        <p:inputText id="newName" value="#{projectController.newProject.name}" 
+                                   required="true" requiredMessage="El nombre es obligatorio"/>
+                    </div>
+                    <div class="ui-g-12">
+                        <p:outputLabel value="Propietario *" for="newOwner"/>
+                        <p:inputText id="newOwner" value="#{projectController.newProject.owner}" 
+                                   required="true" requiredMessage="El propietario es obligatorio"/>
+                    </div>
+                    <div class="ui-g-12">
+                        <p:outputLabel value="Estado" for="newStatus"/>
+                        <p:selectOneMenu id="newStatus" value="#{projectController.newProject.status}">
+                            <f:selectItems value="#{projectController.statusOptions}" 
+                                         var="status" 
+                                         itemLabel="#{projectController.getStatusLabel(status)}" 
+                                         itemValue="#{status}"/>
+                        </p:selectOneMenu>
+                    </div>
+                    <div class="ui-g-12">
+                        <p:outputLabel value="Descripción" for="newDescription"/>
+                        <p:inputTextarea id="newDescription" value="#{projectController.newProject.description}" 
+                                       rows="3" cols="50"/>
+                    </div>
+                </div>
+                <p:separator/>
+                <div style="text-align: right;">
+                    <p:commandButton value="Guardar" action="#{projectController.saveProject()}" 
+                                   process="@form" update="projectsTable,newMessages" 
+                                   oncomplete="if(!args.validationFailed) PF('newDialog').hide()"/>
+                    <p:commandButton value="Cancelar" onclick="PF('newDialog').hide()" 
+                                   immediate="true" styleClass="ui-button-secondary"/>
+                </div>
+            </h:form>
+        </p:dialog>
+        
+        <!-- Diálogo para editar proyecto -->
+        <p:dialog header="Editar Proyecto" widgetVar="editDialog" modal="true" resizable="false" 
+                 width="500" height="450" style="border-radius: 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.4);">
+            <h:form id="editForm">
+                <p:messages id="editMessages"/>
+                <div class="ui-g" rendered="#{projectController.selectedProject != null}" style="padding: 1.5rem;">
+                    <div class="ui-g-12" style="margin-bottom: 1.5rem;">
+                        <p:outputLabel value="Nombre del Proyecto" for="editName" style="display: block; font-weight: 600; color: white; margin-bottom: 0.5rem; font-size: 0.95rem;"/>
+                        <p:inputText id="editName" value="#{projectController.selectedProject.name}" 
+                                   required="true" requiredMessage="El nombre es obligatorio"
+                                   style="width: 100%; padding: 0.8rem; border: 2px solid #e9ecef; border-radius: 8px; font-size: 1rem; transition: border-color 0.3s;"
+                                   onfocus="this.style.borderColor='#007bff';" onblur="this.style.borderColor='#e9ecef';"/>
+                    </div>
+                    <div class="ui-g-12" style="margin-bottom: 1.5rem;">
+                        <p:outputLabel value="Propietario" for="editOwner" style="display: block; font-weight: 600; color: white; margin-bottom: 0.5rem; font-size: 0.95rem;"/>
+                        <p:inputText id="editOwner" value="#{projectController.selectedProject.owner}" 
+                                   required="true" requiredMessage="El propietario es obligatorio"
+                                   style="width: 100%; padding: 0.8rem; border: 2px solid #e9ecef; border-radius: 8px; font-size: 1rem; transition: border-color 0.3s;"
+                                   onfocus="this.style.borderColor='#007bff';" onblur="this.style.borderColor='#e9ecef';"/>
+                    </div>
+                    <div class="ui-g-12" style="margin-bottom: 1.5rem;">
+                        <p:outputLabel value="Estado del Proyecto" for="editStatus" style="display: block; font-weight: 600; color: white; margin-bottom: 0.5rem; font-size: 0.95rem;"/>
+                        <p:selectOneMenu id="editStatus" value="#{projectController.selectedProject.status}"
+                                       style="width: 100%; padding: 0.8rem; border: 2px solid #e9ecef; border-radius: 8px; font-size: 1rem; background: white;">
+                            <f:selectItems value="#{projectController.statusOptions}" 
+                                         var="status" 
+                                         itemLabel="#{projectController.getStatusLabel(status)}" 
+                                         itemValue="#{status}"/>
+                        </p:selectOneMenu>
+                    </div>
+                    <div class="ui-g-12" style="margin-bottom: 1.5rem;">
+                        <p:outputLabel value="Descripción" for="editDescription" style="display: block; font-weight: 600; color: white; margin-bottom: 0.5rem; font-size: 0.95rem;"/>
+                        <p:inputTextarea id="editDescription" value="#{projectController.selectedProject.description}" 
+                                       rows="4" cols="50"
+                                       style="width: 100%; padding: 0.8rem; border: 2px solid #e9ecef; border-radius: 8px; font-size: 1rem; resize: vertical; font-family: inherit;"
+                                       onfocus="this.style.borderColor='#007bff';" onblur="this.style.borderColor='#e9ecef';"/>
+                    </div>
+                </div>
+                <div style="border-top: 1px solid #e9ecef; padding: 1.5rem; background: #f8f9fa; border-radius: 0 0 15px 15px; display: flex; justify-content: flex-end; gap: 1rem;">
+                    <p:commandButton value="Actualizar Proyecto" action="#{projectController.updateProject()}" 
+                                   process="@form" update="projectsTable,editMessages" 
+                                   oncomplete="if(!args.validationFailed) PF('editDialog').hide()"
+                                   style="background: #28a745; border: none; color: white; font-weight: 600; padding: 0.8rem 2rem; border-radius: 8px; font-size: 1rem; box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);"/>
+                    <p:commandButton value="Cancelar" onclick="PF('editDialog').hide()" 
+                                   immediate="true"
+                                   style="background: #6c757d; border: none; color: white; font-weight: 600; padding: 0.8rem 2rem; border-radius: 8px; font-size: 1rem;"/>
+                </div>
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>
+</html>

@@ -1,0 +1,10 @@
+C:\USPG\Programación IV\taskman\tarea-8\src\main\java\com\santistk\todolist\controllers\ProjectController.java
+C:\USPG\Programación IV\taskman\tarea-8\src\main\java\com\santistk\todolist\controllers\TaskController.java
+C:\USPG\Programación IV\taskman\tarea-8\src\main\java\com\santistk\todolist\models\Project.java
+C:\USPG\Programación IV\taskman\tarea-8\src\main\java\com\santistk\todolist\models\Task.java
+C:\USPG\Programación IV\taskman\tarea-8\src\main\java\com\santistk\todolist\repositories\ProjectRepository.java
+C:\USPG\Programación IV\taskman\tarea-8\src\main\java\com\santistk\todolist\repositories\TaskRepository.java
+C:\USPG\Programación IV\taskman\tarea-8\src\main\java\com\santistk\todolist\services\ProjectService.java
+C:\USPG\Programación IV\taskman\tarea-8\src\main\java\com\santistk\todolist\services\TaskService.java
+C:\USPG\Programación IV\taskman\tarea-8\src\main\java\com\santistk\todolist\validators\FutureDateValidator.java
+C:\USPG\Programación IV\taskman\tarea-8\src\main\java\com\santistk\todolist\validators\UniqueProjectNameValidator.java

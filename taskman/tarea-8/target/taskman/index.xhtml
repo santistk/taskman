@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui">
+
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="content">
+        <!-- Hero Section -->
+        <div class="section-spacing">
+            <div style="text-align: center; padding: 3rem 2rem; background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--tertiary-bg) 100%); 
+                        border-radius: 16px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15); border: 1px solid var(--border-color); 
+                        position: relative; overflow: hidden;">
+                
+                <div style="position: relative; z-index: 1;">
+                    <h1 style="color: var(--text-primary); font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem;">
+                        <i class="pi pi-star" style="margin-right: 1rem; color: #58a6ff;"></i>
+                        Bienvenidos
+                    </h1>
+                    
+                    <p style="color: var(--text-secondary); font-size: 1.125rem; margin-bottom: 2.5rem; font-weight: 400;">
+                        Sistema de Gestión de Proyectos y Tareas
+                    </p>
+                    
+                    <div style="display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 2rem;">
+                        <div style="background: var(--gradient-primary); padding: 1.5rem; border-radius: 12px; 
+                                    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2); min-width: 180px; text-align: center;">
+                            <i class="pi pi-folder" style="font-size: 2rem; color: white; margin-bottom: 0.75rem; display: block;"></i>
+                            <h3 style="color: white; margin: 0; font-size: 1.1rem; font-weight: 600;">Proyectos</h3>
+                            <p style="color: rgba(255,255,255,0.9); margin: 0.5rem 0 0 0; font-size: 0.875rem;">Gestiona tus proyectos</p>
+                        </div>
+                        
+                        <div style="background: var(--gradient-success); padding: 1.5rem; border-radius: 12px; 
+                                    box-shadow: 0 4px 15px rgba(79, 172, 254, 0.2); min-width: 180px; text-align: center;">
+                            <i class="pi pi-check-circle" style="font-size: 2rem; color: white; margin-bottom: 0.75rem; display: block;"></i>
+                            <h3 style="color: white; margin: 0; font-size: 1.1rem; font-weight: 600;">Tareas</h3>
+                            <p style="color: rgba(255,255,255,0.9); margin: 0.5rem 0 0 0; font-size: 0.875rem;">Organiza tus tareas</p>
+                        </div>
+                        
+                        <div style="background: var(--gradient-warning); padding: 1.5rem; border-radius: 12px; 
+                                    box-shadow: 0 4px 15px rgba(67, 233, 123, 0.2); min-width: 180px; text-align: center;">
+                            <i class="pi pi-chart-bar" style="font-size: 2rem; color: white; margin-bottom: 0.75rem; display: block;"></i>
+                            <h3 style="color: white; margin: 0; font-size: 1.1rem; font-weight: 600;">Estadísticas</h3>
+                            <p style="color: rgba(255,255,255,0.9); margin: 0.5rem 0 0 0; font-size: 0.875rem;">Visualiza el progreso</p>
+                        </div>
+                    </div>
+                    
+                    <h:link outcome="/pages/projects" styleClass="ui-button ui-button-success" 
+                           style="font-size: 1rem; padding: 1rem 2.5rem; border-radius: 8px; 
+                                  font-weight: 500; text-transform: uppercase; letter-spacing: 0.3px;">
+                        <i class="pi pi-folder" style="margin-right: 0.5rem;"></i>
+                        Ir a Proyectos
+                    </h:link>
+                </div>
+                
+                <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; 
+                            background: linear-gradient(45deg, transparent 30%, rgba(88, 166, 255, 0.05) 50%, transparent 70%);
+                            pointer-events: none;"></div>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>
